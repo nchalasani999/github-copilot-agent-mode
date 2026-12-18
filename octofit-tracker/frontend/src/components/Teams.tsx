@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { getJson } from '../api/client.js';
 import { useApiResource } from '../hooks/useApiResource.js';
 import { CapabilityCard } from './CapabilityCard.js';
@@ -6,7 +7,8 @@ type Team = { _id?: string; name: string; mascot: string; members: string[] };
 type TeamResponse = { teams: Team[] };
 
 export default function Teams() {
-  const { data, loading, error } = useApiResource<TeamResponse>(getJson, '/api/teams');
+  const load = useCallback((path: string) => getJson<TeamResponse>(path), []);
+  const { data, loading, error } = useApiResource(load, '/api/teams');
   const teams = data?.teams ?? [];
 
   return (

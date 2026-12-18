@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { getJson } from '../api/client.js';
 import { useApiResource } from '../hooks/useApiResource.js';
 import { CapabilityCard } from './CapabilityCard.js';
@@ -14,8 +15,9 @@ type Workout = {
 type WorkoutResponse = { suggestions: Workout[] };
 
 export default function Workouts() {
-  const { data, loading, error } = useApiResource<WorkoutResponse>(
-    getJson,
+  const load = useCallback((path: string) => getJson<WorkoutResponse>(path), []);
+  const { data, loading, error } = useApiResource(
+    load,
     `/api/workouts/suggestions/${encodeURIComponent('mona@example.com')}`,
   );
   const suggestions = data?.suggestions ?? [];

@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { getJson } from '../api/client.js';
 import { useApiResource } from '../hooks/useApiResource.js';
 import { CapabilityCard } from './CapabilityCard.js';
@@ -15,7 +16,8 @@ type Activity = {
 type ActivityResponse = { activities: Activity[] };
 
 export default function Activities() {
-  const { data, loading, error } = useApiResource<ActivityResponse>(getJson, '/api/activities');
+  const load = useCallback((path: string) => getJson<ActivityResponse>(path), []);
+  const { data, loading, error } = useApiResource(load, '/api/activities');
   const activities = data?.activities ?? [];
 
   return (
