@@ -28,22 +28,22 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
-Record your plan here before editing code.
+Implementation order follows the dependency direction: enforce model invariants and seed fixtures first, implement service behavior behind the existing routes, then render the API contracts in the React routes.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Keep API URL construction in the shared client; each route loads its own typed response and renders loading, error, empty, and success states through a shared capability card.
+- Logic tier decision: Keep request validation and business rules in the service layer. Return deliberate 4xx errors for invalid references and unknown users rather than exposing Mongoose cast errors.
+- Data tier decision: Require meaningful user, team, activity, and workout fields in Mongoose; default team membership to an empty array. Seed stable demo records with upserts and never clear unrelated data.
+- Activity tracking approach: Accept existing `userId` and `teamId` references, require a non-empty type and positive whole minutes, calculate points from minutes, and timestamp each created activity.
+- Team management approach: Require a name and mascot, validate any supplied member IDs, and preserve the members array on reads.
+- Leaderboard approach: Sum activity points by team, include teams with no activity at zero points, sort highest-first with a stable name tie-break, and assign 1-based ranks.
+- Workout suggestions approach: Match the user by normalized email, prefer a focus from recent activity and then the user's fitness goal, return matching workouts with an explanatory reason, and return 404 for an unknown email.
 
 ## Test plan
 
-Record the commands you run and what each failure means.
+The initial baseline was intentionally red: backend `npm test` reported 8 failed and 1 passed tests (missing model validation and unfinished activity/team/leaderboard/suggestion behavior); frontend `npm test` reported 15 failed tests (route components still showed the implementation-pending stub). No local `mongod` process was running; the backend integration tests use `mongodb-memory-server`.
 
-- Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
-- API command: `npm run test:api --prefix octofit-tracker/backend`
-- Frontend command: `npm test --prefix octofit-tracker/frontend`
-- Backend build command: `npm run build --prefix octofit-tracker/backend`
-- Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+- `npm run test:data --prefix octofit-tracker/backend` checks model validation and idempotent, non-destructive seed behavior.
+- `npm run test:api --prefix octofit-tracker/backend` checks API status codes, input/reference validation, persistence, ranking, and per-user suggestions.
+- `npm test --prefix octofit-tracker/frontend` checks API-backed rendering and each route's loading, empty, and accessible error states.
+- `npm run build --prefix octofit-tracker/backend` type-checks the Express and Mongoose implementation.
+- `npm run build --prefix octofit-tracker/frontend` type-checks and bundles the React application.
